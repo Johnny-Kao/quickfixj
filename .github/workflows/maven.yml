@@ -32,7 +32,7 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Run selected tests
-        run: ./mvnw install -B -V -Dmaven.javadoc.skip=true -PskipBundlePlugin,minimal-fix-latest -pl ${{ matrix.module }} -am -Dtest=${{ matrix.tests }} -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false
+        run: ./mvnw install -B -V -Dmaven.javadoc.skip=true -PskipBundlePlugin,minimal-fix-latest -Dtest=${{ matrix.tests }} -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false
       - uses: actions/upload-artifact@v4
         if: always()
         with:
