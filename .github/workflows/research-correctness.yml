@@ -1,0 +1,41 @@
+name: Research correctness checks
+on:
+  push:
+    branches: [research/dec03-correctness-gc]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - module: quickfixj-core
+            tests: ResearchSessionSettingsTest
+          - module: quickfixj-core
+            tests: ResearchJdbcStoreTest
+          - module: quickfixj-base
+            tests: ResearchFieldMapTest
+          - module: quickfixj-base
+            tests: MessageTest,DataDictionaryTest
+          - module: quickfixj-core
+            tests: SingleThreadedEventHandlingStrategyTest
+    name: ${{ matrix.tests }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: '21'
+          cache: maven
+      - name: Run selected tests
+        run: ./mvnw install -B -V -Dmaven.javadoc.skip=true -PskipBundlePlugin,minimal-fix-latest -pl ${{ matrix.module }} -am -Dtest=${{ matrix.tests }} -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ strategy.job-index }}
+          path: '**/target/surefire-reports/'
+          if-no-files-found: warn
